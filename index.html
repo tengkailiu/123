@@ -6,12 +6,11 @@
     <title>2027 夜裡吳興帶我走 | 注音派對遊戲</title>
     <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 載入 pinyin-pro 完整中文字典，用於精準將任意中文字轉為注音首音 -->
+    <!-- 載入 pinyin-pro 完整中文字典 -->
     <script src="https://unpkg.com/pinyin-pro@3.26.0/dist/index.js"></script>
     <!-- 載入 Google Fonts: Noto Sans TC -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        /* 自訂字體與基礎樣式 */
         body {
             font-family: 'Noto Sans TC', sans-serif;
             background-color: #0b0e1d;
@@ -22,8 +21,6 @@
             color: #f8fafc;
             min-height: 100vh;
         }
-
-        /* 玻璃擬態卡片 */
         .glass-panel {
             background: rgba(20, 26, 51, 0.78);
             backdrop-filter: blur(12px);
@@ -31,41 +28,29 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
-
-        /* 霓虹文字發光效果 */
         .glow-amber { text-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
         .glow-coral { text-shadow: 0 0 18px rgba(251, 113, 133, 0.45); }
         .glow-cyan  { text-shadow: 0 0 18px rgba(34, 211, 238, 0.45); }
-
-        /* 翻牌 3D 動畫 */
         .flip-container { perspective: 1000px; }
         .flip-card {
             transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
             transform-style: preserve-3d;
         }
         .flip-card.is-flipping { transform: rotateX(180deg) scale(0.95); }
-
-        /* 得分跳動動畫 */
         @keyframes scorePop {
             0% { transform: scale(1); }
             40% { transform: scale(1.28); }
             100% { transform: scale(1); }
         }
         .animate-pop { animation: scorePop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-
-        /* 倒數警示脈衝 */
         @keyframes urgentPulse {
             0%, 100% { border-color: rgba(251, 113, 133, 0.9); box-shadow: 0 0 24px rgba(251, 113, 133, 0.4); }
             50% { border-color: rgba(251, 113, 133, 0.3); box-shadow: 0 0 8px rgba(251, 113, 133, 0.15); }
         }
         .timer-urgent { animation: urgentPulse 0.8s infinite; }
-
-        /* 按鈕立體與按壓感 */
         .party-btn { transition: all 0.15s ease; }
         .party-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
         .party-btn:active { transform: translateY(1px) scale(0.98); }
-
-        /* 自訂捲軸 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 4px; }
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 4px; }
@@ -77,25 +62,26 @@
     <!-- 頂部導覽列 -->
     <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
-            <!-- 派對標題 -->
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-rose-400 to-cyan-400 flex items-center justify-center shadow-lg shadow-amber-500/20">
                     <span class="text-slate-950 font-black text-xl">ㄅ</span>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-black tracking-wide bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 bg-clip-text text-transparent">
                             2027 夜裡吳興帶我走
                         </h1>
                         <span id="sync-status" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">
                             🟡 連線中
                         </span>
+                        <span id="host-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/25 text-purple-200 border border-purple-400/40 whitespace-nowrap">
+                            👑 主持人模式
+                        </span>
                     </div>
                     <p class="text-xs text-slate-400 tracking-wider">跨年派對・注音互動遊戲（雲端即時同步版）</p>
                 </div>
             </div>
 
-            <!-- 遊戲模式切換 + 音效開關 -->
             <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-center">
                 <button id="nav-game1" onclick="switchGame('game1')" class="party-btn flex-1 md:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/25">
                     🎯 注音聯想
@@ -110,7 +96,7 @@
         </div>
     </header>
 
-    <!-- 全域訊息提示框 (Toast) -->
+    <!-- 全域訊息提示框 -->
     <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
 
     <!-- 自訂確認視窗 Modal -->
@@ -154,7 +140,7 @@
                 <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8">
                     <div class="mb-6">
                         <h2 class="text-2xl font-black text-amber-300 glow-amber">玩家出題</h2>
-                        <p class="text-sm text-slate-400 mt-1">輸入暱稱與 1～2 個題目，送出後會即時同步到大螢幕（不會劇透）！</p>
+                        <p class="text-sm text-slate-400 mt-1">這支手機送出後會自動記住你的暱稱（隨時可修改），新的一輪也不用重打！</p>
                     </div>
 
                     <form id="question-form" onsubmit="addQuestion(event)" class="space-y-4">
@@ -194,11 +180,11 @@
                     </form>
                 </div>
 
-                <!-- 右側：已加入玩家名單（可單獨移除） -->
+                <!-- 右側：已加入玩家名單（只有主持人能按 ✕ 移除題目） -->
                 <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col">
                     <div class="mb-4">
                         <h3 class="text-xl font-black text-cyan-300 glow-cyan">已加入出題名單</h3>
-                        <p class="text-xs text-slate-400 mt-1">為防止劇透，僅顯示玩家暱稱與貢獻題數，點右側 ✕ 可單獨移除該玩家的題目。</p>
+                        <p class="text-xs text-slate-400 mt-1">為防止劇透，僅顯示玩家暱稱與貢獻題數。</p>
                     </div>
                     <div id="contributor-list" class="flex-1 space-y-2.5 overflow-y-auto max-h-80 pr-1"></div>
                 </div>
@@ -220,7 +206,7 @@
                         <div class="flip-container my-6 sm:my-10">
                             <div id="bopomofo-card" class="flip-card min-h-[180px] sm:min-h-[220px] rounded-3xl bg-slate-900/75 border-2 border-amber-400/30 flex items-center justify-center p-6 shadow-inner">
                                 <div id="display-bopomofo" class="text-4xl sm:text-6xl md:text-7xl font-black text-amber-300 glow-amber tracking-widest leading-relaxed">
-                                    點下方抽題
+                                    等待主持人抽題
                                 </div>
                             </div>
                         </div>
@@ -238,7 +224,8 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- 遊戲操作按鈕：只有主持人模式顯示 -->
+                    <div class="host-only hidden grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                         <button onclick="revealRandomChar()" class="party-btn py-4 sm:py-5 rounded-2xl bg-slate-800/90 border border-amber-400/40 text-amber-300 font-black text-base sm:text-lg shadow-lg">
                             🃏 翻開一個字
                         </button>
@@ -254,7 +241,7 @@
                     </div>
                 </div>
 
-                <!-- 右側計分板 -->
+                <!-- 右側計分板：只有主持人模式能增減玩家與分數 -->
                 <div class="lg:col-span-4 xl:col-span-3 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col max-h-[680px]">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-xl font-black text-amber-300">🏆 玩家計分板</h3>
@@ -268,14 +255,16 @@
                         </div>
                     </div>
 
-                    <form onsubmit="addQuickPlayer(event)" class="flex gap-2 mb-4">
-                        <input type="text" id="quick-player-name" maxlength="16" placeholder="臨時新增玩家..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    <!-- 新增玩家（只有主持人模式顯示） -->
+                    <form onsubmit="addQuickPlayer(event)" class="host-only hidden flex gap-2 mb-4">
+                        <input type="text" id="quick-player-name" maxlength="16" placeholder="新增玩家..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
                         <button type="submit" class="party-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-sm shrink-0">＋新增</button>
                     </form>
 
                     <div id="scoreboard-list" class="flex-1 space-y-2.5 overflow-y-auto pr-1"></div>
 
-                    <button onclick="confirmResetScores()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800/70 text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-white/5 text-xs font-bold transition">
+                    <!-- 重置分數（只有主持人模式顯示） -->
+                    <button onclick="confirmResetScores()" class="host-only hidden mt-4 w-full py-2.5 rounded-xl bg-slate-800/70 text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-white/5 text-xs font-bold transition">
                         重置所有玩家分數
                     </button>
                 </div>
@@ -390,10 +379,10 @@
         2027 夜裡吳興帶我走・跨年派對專屬｜已連線 Firebase Realtime Database 即時同步
     </footer>
 
-    <!-- Firebase SDK (使用模組化 CDN 直連，不需打包) -->
+    <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-        import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+        import { getDatabase, ref, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDAIE5TBEafxSujpa01QArFN5vXrMrzub0",
@@ -411,22 +400,49 @@
         const roomRef = ref(db, 'party_2027');
 
         // ==========================================
+        // 判斷是否為主持人模式 (?host=1)
+        // ==========================================
+        const IS_HOST = new URLSearchParams(window.location.search).get('host') === '1';
+        const AUTHOR_STORAGE_KEY = 'wuxing_2027_saved_author';
+
+        function applyHostUI() {
+            if (!IS_HOST) return;
+            document.getElementById('host-badge')?.classList.remove('hidden');
+            document.querySelectorAll('.host-only').forEach(el => {
+                el.classList.remove('hidden');
+            });
+        }
+
+        // 自動記住手機出題者暱稱（不唯讀，可自由修改）
+        function loadSavedAuthor() {
+            try {
+                const saved = localStorage.getItem(AUTHOR_STORAGE_KEY);
+                const input = document.getElementById('input-author');
+                if (saved && input) {
+                    input.value = saved;
+                }
+            } catch (e) {}
+        }
+
+        function saveAuthorName(name) {
+            try {
+                localStorage.setItem(AUTHOR_STORAGE_KEY, name);
+            } catch (e) {}
+        }
+
+        // ==========================================
         // 1. 狀態管理
         // ==========================================
-        const STORAGE_KEY = 'wuxing_2027_party_game_v2';
-
         const ALL_BOPOMOFO = [
             'ㄅ','ㄆ','ㄇ','ㄈ','ㄉ','ㄊ','ㄋ','ㄌ',
             'ㄍ','ㄎ','ㄏ','ㄐ','ㄑ','ㄒ',
             'ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ'
         ];
-
         const EASY_BOPOMOFO = [
             'ㄅ','ㄆ','ㄇ','ㄉ','ㄊ','ㄋ','ㄌ',
             'ㄍ','ㄎ','ㄏ','ㄐ','ㄑ','ㄒ',
             'ㄓ','ㄔ','ㄕ','ㄗ','ㄘ','ㄙ'
         ];
-
         const CHAR_TO_INITIAL = {
             'ㄅ':'ㄅ','ㄆ':'ㄆ','ㄇ':'ㄇ','ㄈ':'ㄈ','ㄉ':'ㄉ','ㄊ':'ㄊ','ㄋ':'ㄋ','ㄌ':'ㄌ',
             '貓':'ㄇ','狗':'ㄍ','兔':'ㄊ','熊':'ㄒ','龍':'ㄌ','馬':'ㄇ','豬':'ㄓ','魚':'ㄩ','鳥':'ㄋ'
@@ -491,9 +507,6 @@
                     teamA: data.game2?.teamA || { name: '紅隊 (A 隊)', score: 0 },
                     teamB: data.game2?.teamB || { name: '藍隊 (B 隊)', score: 0 }
                 };
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (e) {}
             }
             renderAll();
             setSyncBadge('connected');
@@ -532,7 +545,6 @@
                 const gain = ctx.createGain();
                 osc.connect(gain);
                 gain.connect(ctx.destination);
-
                 if (type === 'flip') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(320, now);
@@ -628,7 +640,6 @@
             const s2 = document.getElementById('section-game2');
             const b1 = document.getElementById('nav-game1');
             const b2 = document.getElementById('nav-game2');
-
             if (game === 'game1') {
                 s1.classList.remove('hidden'); s2.classList.add('hidden');
                 b1.className = 'party-btn flex-1 md:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/25';
@@ -645,7 +656,6 @@
             const playEl = document.getElementById('game1-play');
             const tabCollect = document.getElementById('subtab-collect');
             const tabPlay = document.getElementById('subtab-play');
-
             if (tab === 'collect') {
                 collectEl.classList.remove('hidden'); playEl.classList.add('hidden');
                 tabCollect.className = 'px-5 py-2 rounded-xl font-bold text-sm sm:text-base transition-all bg-cyan-400 text-slate-950 shadow-md';
@@ -731,6 +741,8 @@
             const hint = document.getElementById('input-hint').value.trim();
             if (!author || !answer || !bopomofo) return;
 
+            saveAuthorName(author); // 記住這支手機的暱稱（不鎖唯讀）
+
             const newQRef = push(ref(db, 'party_2027/questions'));
             set(newQRef, { author, answer, bopomofo, hint, used: false, createdAt: Date.now() })
                 .then(() => {
@@ -748,8 +760,8 @@
                 });
         }
 
-        // 單獨移除某位出題者的所有題目
         function confirmRemoveAuthorQuestions(author) {
+            if (!IS_HOST) return;
             const qArr = getQuestionsArray().filter(q => q.author === author);
             if (qArr.length === 0) return;
             openConfirmModal(
@@ -760,9 +772,7 @@
                     let removingCurrent = false;
                     qArr.forEach(q => {
                         updates[`party_2027/questions/${q.id}`] = null;
-                        if (q.id === state.game1.currentQuestionId) {
-                            removingCurrent = true;
-                        }
+                        if (q.id === state.game1.currentQuestionId) removingCurrent = true;
                     });
                     if (removingCurrent) {
                         updates['party_2027/game1'] = {
@@ -809,9 +819,10 @@
                         <span class="font-bold text-slate-100 truncate">${escapeHtml(name)}</span>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-400/20">已出 ${cnt} 題</span>
+                            ${IS_HOST ? `
                             <button onclick="confirmRemoveAuthorQuestions(${JSON.stringify(name).replace(/"/g, '&quot;')})" title="移除此人的題目" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 flex items-center justify-center text-xs font-black transition">
                                 ✕
-                            </button>
+                            </button>` : ''}
                         </div>
                     </div>
                 `).join('');
@@ -829,7 +840,7 @@
             const statusBadge = document.getElementById('q-status-badge');
 
             if (!q) {
-                displayEl.textContent = '點下方抽題';
+                displayEl.textContent = IS_HOST ? '點下方抽題' : '等待主持人抽題';
                 hintBox.classList.add('hidden');
                 answerBox.classList.add('hidden');
                 statusBadge.textContent = '準備就緒';
@@ -877,21 +888,21 @@
         }
 
         function revealRandomChar() {
+            if (!IS_HOST) return;
             const q = getCurrentQuestion();
             if (!q) { showToast('請先點選「下一題」抽題', 'amber'); return; }
             const answerChars = Array.from(q.answer);
             const currentRevealed = state.game1.revealedCharIndices || [];
             const hiddenIndices = answerChars.map((_, i) => i).filter(i => !currentRevealed.includes(i));
             if (hiddenIndices.length === 0) { showToast('所有字都已經翻開囉！', 'cyan'); return; }
-
             const picked = hiddenIndices[Math.floor(Math.random() * hiddenIndices.length)];
-            const nextRevealed = [...currentRevealed, picked];
-            update(ref(db, 'party_2027/game1'), { revealedCharIndices: nextRevealed });
+            update(ref(db, 'party_2027/game1'), { revealedCharIndices: [...currentRevealed, picked] });
             playSound('flip');
             showToast(`已翻開第 ${picked + 1} 個字：「${answerChars[picked]}」`, 'amber');
         }
 
         function showHint() {
+            if (!IS_HOST) return;
             const q = getCurrentQuestion();
             if (!q) { showToast('請先點選「下一題」抽題', 'amber'); return; }
             update(ref(db, 'party_2027/game1'), { hintShown: true });
@@ -899,6 +910,7 @@
         }
 
         function revealAnswer() {
+            if (!IS_HOST) return;
             const q = getCurrentQuestion();
             if (!q) { showToast('請先點選「下一題」抽題', 'amber'); return; }
             update(ref(db, 'party_2027/game1'), { answerShown: true });
@@ -906,11 +918,9 @@
         }
 
         function nextQuestion() {
+            if (!IS_HOST) return;
             const qArr = getQuestionsArray();
-            if (qArr.length === 0) {
-                showToast('題庫是空的，請先到「出題收集」新增題目！', 'rose');
-                return;
-            }
+            if (qArr.length === 0) { showToast('題庫是空的，請先到「出題收集」新增題目！', 'rose'); return; }
             const pool = qArr.filter(q => !q.used);
             if (pool.length === 0) {
                 openLeaderboardModal();
@@ -929,7 +939,6 @@
                 hintShown: false,
                 answerShown: false
             };
-
             const card = document.getElementById('bopomofo-card');
             card.classList.add('is-flipping');
             playSound('flip');
@@ -937,9 +946,10 @@
             setTimeout(() => card.classList.remove('is-flipping'), 220);
         }
 
-        // 計分板操作
+        // 計分板操作（僅主持人可操作）
         function addQuickPlayer(e) {
             e.preventDefault();
+            if (!IS_HOST) return;
             const input = document.getElementById('quick-player-name');
             const name = input.value.trim();
             if (!name) return;
@@ -948,7 +958,16 @@
             showToast(`已新增玩家「${name}」`, 'cyan');
         }
 
+        function confirmRemovePlayer(key, name) {
+            if (!IS_HOST) return;
+            openConfirmModal('移除玩家', `確定要從計分板移除「${name}」嗎？`, () => {
+                remove(ref(db, `party_2027/players/${key}`))
+                    .then(() => showToast(`已移除玩家「${name}」`, 'rose'));
+            });
+        }
+
         function updatePlayerScore(key, delta) {
+            if (!IS_HOST) return;
             const player = state.players[key];
             if (!player) return;
             const currentQ = getCurrentQuestion();
@@ -969,6 +988,7 @@
         }
 
         function confirmResetScores() {
+            if (!IS_HOST) return;
             if (Object.keys(state.players).length === 0) return;
             openConfirmModal('重置分數', '確定要將所有玩家的分數歸零嗎？', () => {
                 const updates = {};
@@ -984,7 +1004,6 @@
             const modal = document.getElementById('leaderboard-modal');
             const content = document.getElementById('leaderboard-content');
             const sorted = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
-
             if (sorted.length === 0) {
                 content.innerHTML = `<div class="text-center py-8 text-slate-400">目前還沒有玩家分數喔！</div>`;
             } else {
@@ -1026,7 +1045,7 @@
                 entries.sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
             }
             if (entries.length === 0) {
-                el.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">尚無玩家，請先新增玩家或出題！</div>`;
+                el.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">尚無玩家，請先出題或由主持人新增！</div>`;
                 return;
             }
             const currentQ = getCurrentQuestion();
@@ -1034,14 +1053,15 @@
                 const isAuthor = currentQ && p.name === currentQ.author;
                 return `
                 <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl ${isAuthor ? 'bg-amber-500/10 border border-amber-400/40' : 'bg-slate-900/75 border border-white/10'}">
-                    <div class="min-w-0 flex-1 flex items-center gap-2">
+                    <div class="min-w-0 flex-1 flex items-center gap-1.5">
+                        ${IS_HOST ? `<button onclick="confirmRemovePlayer('${key}', ${JSON.stringify(p.name).replace(/"/g, '&quot;')})" title="移除玩家" class="w-5 h-5 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 flex items-center justify-center text-[10px] font-black shrink-0">✕</button>` : ''}
                         <span class="font-bold text-slate-100 truncate text-sm sm:text-base">${escapeHtml(p.name)}</span>
-                        ${isAuthor ? '<span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">出題中</span>' : ''}
+                        ${isAuthor ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">出題中</span>' : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="updatePlayerScore('${key}', -1)" class="party-btn w-8 h-8 rounded-lg bg-slate-800 text-rose-300 font-black border border-rose-500/30 hover:bg-rose-500/20">-</button>
+                        ${IS_HOST ? `<button onclick="updatePlayerScore('${key}', -1)" class="party-btn w-8 h-8 rounded-lg bg-slate-800 text-rose-300 font-black border border-rose-500/30 hover:bg-rose-500/20">-</button>` : ''}
                         <span class="w-9 text-center font-black text-xl text-amber-300 tabular-nums">${p.score || 0}</span>
-                        <button onclick="updatePlayerScore('${key}', 1)" ${isAuthor ? 'disabled title="出題者本題無法加分"' : ''} class="w-8 h-8 rounded-lg font-black shadow-sm ${isAuthor ? 'bg-slate-700 text-slate-500 cursor-not-allowed' : 'party-btn bg-amber-400 text-slate-950'}">+1</button>
+                        ${IS_HOST ? `<button onclick="updatePlayerScore('${key}', 1)" ${isAuthor ? 'disabled title="出題者本題無法加分"' : ''} class="w-8 h-8 rounded-lg font-black shadow-sm ${isAuthor ? 'bg-slate-700 text-slate-500 cursor-not-allowed' : 'party-btn bg-amber-400 text-slate-950'}">+1</button>` : ''}
                     </div>
                 </div>
                 `;
@@ -1049,31 +1069,27 @@
         }
 
         // ==========================================
-        // 5. 遊戲二：雙注音搶答（雲端同步）
+        // 5. 遊戲二：雙注音搶答
         // ==========================================
         function drawPair() {
             const excludeHard = document.getElementById('opt-exclude-hard').checked;
             const allowDup = document.getElementById('opt-allow-dup').checked;
             const pool = excludeHard ? EASY_BOPOMOFO : ALL_BOPOMOFO;
-
             const c1 = pool[Math.floor(Math.random() * pool.length)];
             let c2 = pool[Math.floor(Math.random() * pool.length)];
             if (!allowDup && pool.length > 1) {
                 while (c2 === c1) c2 = pool[Math.floor(Math.random() * pool.length)];
             }
-
             const card1 = document.getElementById('pair-card-1');
             const card2 = document.getElementById('pair-card-2');
             card1.classList.add('is-flipping');
             card2.classList.add('is-flipping');
             playSound('flip');
-
             update(ref(db, 'party_2027/game2'), { char1: c1, char2: c2 });
             setTimeout(() => {
                 card1.classList.remove('is-flipping');
                 card2.classList.remove('is-flipping');
             }, 220);
-
             resetTimer();
         }
 
@@ -1108,7 +1124,6 @@
             if (timerLeft <= 0) timerLeft = timerDuration;
             const display = document.getElementById('timer-display');
             document.getElementById('timer-start-btn').textContent = '⏸ 暫停';
-
             timerInterval = setInterval(() => {
                 timerLeft--;
                 display.textContent = `${timerLeft}s`;
@@ -1130,10 +1145,7 @@
         function saveTeamNames() {
             const aName = document.getElementById('team-a-name').value.trim() || '紅隊 (A 隊)';
             const bName = document.getElementById('team-b-name').value.trim() || '藍隊 (B 隊)';
-            update(ref(db, 'party_2027/game2'), {
-                'teamA/name': aName,
-                'teamB/name': bName
-            });
+            update(ref(db, 'party_2027/game2'), { 'teamA/name': aName, 'teamB/name': bName });
         }
 
         function updateTeamScore(team, delta) {
@@ -1171,21 +1183,21 @@
 
         function escapeHtml(str) {
             return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // 將函式掛載到 window 供 HTML onclick 呼叫
+        // 初始化
+        applyHostUI();
+        loadSavedAuthor();
+
         Object.assign(window, {
             switchGame, switchGame1Tab, toggleSound,
             closeConfirmModal, autoConvertBopomofo, addQuestion,
             confirmRemoveAuthorQuestions, revealRandomChar,
             showHint, revealAnswer, nextQuestion, addQuickPlayer,
-            updatePlayerScore, sortPlayers, confirmResetScores,
-            openLeaderboardModal, closeLeaderboardModal,
+            confirmRemovePlayer, updatePlayerScore, sortPlayers,
+            confirmResetScores, openLeaderboardModal, closeLeaderboardModal,
             drawPair, setTimerDuration, toggleTimer,
             saveTeamNames, updateTeamScore, resetTeamScore
         });
