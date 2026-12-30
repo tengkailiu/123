@@ -152,14 +152,9 @@
             <!-- 子頁籤 1：出題收集區 -->
             <div id="game1-collect" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-                        <div>
-                            <h2 class="text-2xl font-black text-amber-300 glow-amber">玩家出題</h2>
-                            <p class="text-sm text-slate-400 mt-1">輸入暱稱與 1～2 個題目，送出後會即時同步到大螢幕（不會劇透）！</p>
-                        </div>
-                        <button onclick="loadDemoQuestions()" class="party-btn px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500/20 to-amber-500/20 border border-cyan-400/40 text-cyan-200 font-bold text-sm hover:border-cyan-300">
-                            ✨ 載入派對示範題庫
-                        </button>
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-black text-amber-300 glow-amber">玩家出題</h2>
+                        <p class="text-sm text-slate-400 mt-1">輸入暱稱與 1～2 個題目，送出後會即時同步到大螢幕（不會劇透）！</p>
                     </div>
 
                     <form id="question-form" onsubmit="addQuestion(event)" class="space-y-4">
@@ -199,15 +194,12 @@
                     </form>
                 </div>
 
-                <!-- 右側：已加入玩家名單 -->
+                <!-- 右側：已加入玩家名單（可單獨移除） -->
                 <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="mb-4">
                         <h3 class="text-xl font-black text-cyan-300 glow-cyan">已加入出題名單</h3>
-                        <button onclick="confirmClearQuestions()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
-                            清空題庫
-                        </button>
+                        <p class="text-xs text-slate-400 mt-1">為防止劇透，僅顯示玩家暱稱與貢獻題數，點右側 ✕ 可單獨移除該玩家的題目。</p>
                     </div>
-                    <p class="text-xs text-slate-400 mb-4">為防止劇透，此處僅顯示玩家暱稱與貢獻題數。</p>
                     <div id="contributor-list" class="flex-1 space-y-2.5 overflow-y-auto max-h-80 pr-1"></div>
                 </div>
             </div>
@@ -401,7 +393,7 @@
     <!-- Firebase SDK (使用模組化 CDN 直連，不需打包) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-        import { getDatabase, ref, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+        import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDAIE5TBEafxSujpa01QArFN5vXrMrzub0",
@@ -440,18 +432,9 @@
             '貓':'ㄇ','狗':'ㄍ','兔':'ㄊ','熊':'ㄒ','龍':'ㄌ','馬':'ㄇ','豬':'ㄓ','魚':'ㄩ','鳥':'ㄋ'
         };
 
-        const DEMO_QUESTIONS = [
-            { author: '吳興小霸王', answer: '台北101', bopomofo: 'ㄊ ㄅ 1 0 1', hint: '跨年倒數看煙火的地標' },
-            { author: '派對主持人', answer: '珍珠奶茶', bopomofo: 'ㄓ ㄓ ㄋ ㄔ', hint: '台灣之光手搖飲' },
-            { author: '信義區居民', answer: '象山步道', bopomofo: 'ㄒ ㄕ ㄅ ㄉ', hint: '可以俯瞰台北市夜景' },
-            { author: '熬夜冠軍', answer: '鹽酥雞', bopomofo: 'ㄧ ㄙ ㄐ', hint: '宵夜必點、要加九層塔' },
-            { author: '跨年酒鬼', answer: '微醺', bopomofo: 'ㄨ ㄒ', hint: '喝酒剛剛好的舒服狀態' },
-            { author: '神秘嘉賓', answer: '夜裡吳興帶我走', bopomofo: 'ㄧ ㄌ ㄨ ㄒ ㄉ ㄨ ㄗ', hint: '今天這場派對的名字！' }
-        ];
-
         let state = {
-            questions: {},       // 改為物件 key->question 避免多人同時出題互相覆蓋
-            players: {},         // key-> { name, score }
+            questions: {},
+            players: {},
             game1: {
                 currentQuestionId: null,
                 revealedCharIndices: [],
@@ -487,12 +470,10 @@
             }
         }
 
-        // 監聽 Firebase 連線狀態
         onValue(ref(db, '.info/connected'), (snap) => {
             setSyncBadge(snap.val() ? 'connected' : 'connecting');
         });
 
-        // 監聽整個派對房間資料即時更新
         onValue(roomRef, (snapshot) => {
             const data = snapshot.val();
             if (data) {
@@ -678,7 +659,6 @@
             }
         }
 
-        // 用安全的 key 儲存玩家，避免重覆覆蓋
         function makePlayerKey(name) {
             return 'p_' + encodeURIComponent(name).replace(/[.%$#[\]/]/g, '_');
         }
@@ -768,33 +748,38 @@
                 });
         }
 
-        function loadDemoQuestions() {
-            const existing = Object.values(state.questions);
-            let added = 0;
-            DEMO_QUESTIONS.forEach(dq => {
-                if (!existing.some(q => q.answer === dq.answer)) {
-                    const newQRef = push(ref(db, 'party_2027/questions'));
-                    set(newQRef, { ...dq, used: false, createdAt: Date.now() });
-                    ensurePlayerInDB(dq.author);
-                    added++;
+        // 單獨移除某位出題者的所有題目
+        function confirmRemoveAuthorQuestions(author) {
+            const qArr = getQuestionsArray().filter(q => q.author === author);
+            if (qArr.length === 0) return;
+            openConfirmModal(
+                '移除出題者題目',
+                `確定要移除「${author}」出的 ${qArr.length} 個題目嗎？（玩家分數會保留）`,
+                () => {
+                    const updates = {};
+                    let removingCurrent = false;
+                    qArr.forEach(q => {
+                        updates[`party_2027/questions/${q.id}`] = null;
+                        if (q.id === state.game1.currentQuestionId) {
+                            removingCurrent = true;
+                        }
+                    });
+                    if (removingCurrent) {
+                        updates['party_2027/game1'] = {
+                            currentQuestionId: null,
+                            revealedCharIndices: [],
+                            hintShown: false,
+                            answerShown: false
+                        };
+                    }
+                    update(ref(db), updates)
+                        .then(() => showToast(`已移除「${author}」的 ${qArr.length} 題`, 'rose'))
+                        .catch(err => {
+                            console.error(err);
+                            showToast('移除失敗，請再試一次', 'rose');
+                        });
                 }
-            });
-            playSound('reveal');
-            showToast(added > 0 ? `已同步載入 ${added} 題派對示範題庫！` : '示範題庫都已經在裡面囉！', 'cyan');
-        }
-
-        function confirmClearQuestions() {
-            if (Object.keys(state.questions).length === 0) return;
-            openConfirmModal('清空題庫', '確定要刪除雲端所有的注音聯想題目嗎？（玩家分數會保留）', () => {
-                remove(ref(db, 'party_2027/questions'));
-                set(ref(db, 'party_2027/game1'), {
-                    currentQuestionId: null,
-                    revealedCharIndices: [],
-                    hintShown: false,
-                    answerShown: false
-                });
-                showToast('雲端題庫已清空', 'rose');
-            });
+            );
         }
 
         function getQuestionsArray() {
@@ -817,12 +802,17 @@
             const listEl = document.getElementById('contributor-list');
             const entries = Object.entries(counts);
             if (entries.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">目前還沒有人出題，快輸入或點選「載入派對示範題庫」吧！</div>`;
+                listEl.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">目前還沒有人出題，快在左側輸入送出吧！</div>`;
             } else {
                 listEl.innerHTML = entries.map(([name, cnt]) => `
-                    <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900/70 border border-white/5">
-                        <span class="font-bold text-slate-100">${escapeHtml(name)}</span>
-                        <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-400/20">已出 ${cnt} 題</span>
+                    <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-900/70 border border-white/5">
+                        <span class="font-bold text-slate-100 truncate">${escapeHtml(name)}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-400/20">已出 ${cnt} 題</span>
+                            <button onclick="confirmRemoveAuthorQuestions(${JSON.stringify(name).replace(/"/g, '&quot;')})" title="移除此人的題目" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 flex items-center justify-center text-xs font-black transition">
+                                ✕
+                            </button>
+                        </div>
                     </div>
                 `).join('');
             }
@@ -918,7 +908,7 @@
         function nextQuestion() {
             const qArr = getQuestionsArray();
             if (qArr.length === 0) {
-                showToast('題庫是空的，請先到「出題收集」新增或載入示範題！', 'rose');
+                showToast('題庫是空的，請先到「出題收集」新增題目！', 'rose');
                 return;
             }
             const pool = qArr.filter(q => !q.used);
@@ -1192,7 +1182,7 @@
         Object.assign(window, {
             switchGame, switchGame1Tab, toggleSound,
             closeConfirmModal, autoConvertBopomofo, addQuestion,
-            loadDemoQuestions, confirmClearQuestions, revealRandomChar,
+            confirmRemoveAuthorQuestions, revealRandomChar,
             showHint, revealAnswer, nextQuestion, addQuickPlayer,
             updatePlayerScore, sortPlayers, confirmResetScores,
             openLeaderboardModal, closeLeaderboardModal,
